@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品图册 · 在线选款</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --card:#1d212b; --line:#2a2f3a;
+    --text:#e8eaed; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#6ee7b7;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(15,17,21,.85); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{
+    max-width:1500px; margin:0 auto; padding:12px 18px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
+  .brand h1{font-size:16px; margin:0; letter-spacing:.5px}
+  .brand .count{color:var(--muted); font-size:12px}
+  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .search{
+    position:relative;
+  }
+  .search input{
+    width:220px; max-width:46vw; background:var(--panel); border:1px solid var(--line);
+    color:var(--text); border-radius:10px; padding:9px 12px 9px 34px; outline:none;
+    transition:border-color .15s;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:.6}
+  select{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:9px 10px; outline:none; cursor:pointer;
+  }
+  select:focus{border-color:var(--accent)}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+    padding:7px 12px; border-radius:999px; cursor:pointer; font-size:13px;
+    transition:.15s;
+  }
+  .chip:hover{color:var(--text)}
+  .chip.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+
+  main{max-width:1500px; margin:0 auto; padding:16px 18px 80px}
+  .grid{
+    display:grid; gap:12px;
+    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+  }
+  .card{
+    position:relative; margin:0; padding:0; border:1px solid var(--line);
+    background:linear-gradient(180deg,#20242e,#191c24);
+    border-radius:var(--radius); overflow:hidden; cursor:zoom-in;
+    aspect-ratio:3/4; display:flex; align-items:center; justify-content:center;
+    transition:transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .card img{width:100%; height:100%; object-fit:contain; display:block; opacity:0; transition:opacity .3s}
+  .card img.loaded{opacity:1}
+  .card .tag{
+    position:absolute; left:8px; bottom:8px; font-size:11px; padding:2px 7px;
+    border-radius:999px; background:rgba(0,0,0,.55); color:#cfd6e4;
+    backdrop-filter:blur(4px); pointer-events:none;
+  }
+  .card .ph{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#3a4152; font-size:22px;
+  }
+  .empty{text-align:center; color:var(--muted); padding:80px 20px}
+  .sentinel{height:40px}
+  .loading-more{text-align:center; color:var(--muted); padding:24px}
+
+  /* lightbox */
+  .lb{
+    position:fixed; inset:0; z-index:100; display:none;
+    background:rgba(0,0,0,.9); align-items:center; justify-content:center;
+    flex-direction:column;
+  }
+  .lb.open{display:flex}
+  .lb img{
+    max-width:92vw; max-height:80vh; object-fit:contain;
+    border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.6);
+    background:#0a0c10;
+  }
+  .lb .meta{
+    margin-top:14px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+    justify-content:center; color:var(--muted); font-size:13px;
+  }
+  .lb .meta b{color:var(--text); font-weight:600}
+  .lb a.dl{
+    color:var(--accent2); text-decoration:none; border:1px solid var(--line);
+    padding:6px 14px; border-radius:999px;
+  }
+  .lb a.dl:hover{background:var(--panel)}
+  .lb button.nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:52px; height:52px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(30,34,44,.7); color:#fff; font-size:24px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);
+  }
+  .lb button.nav:hover{background:var(--accent); border-color:var(--accent)}
+  .lb #prev{left:18px} .lb #next{right:18px}
+  .lb .close{
+    position:absolute; top:16px; right:18px; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(30,34,44,.7); color:#fff; font-size:22px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .lb .close:hover{background:#e5484d; border-color:#e5484d}
+  @media(max-width:600px){
+    .brand h1{font-size:14px}
+    .search input{width:150px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <h1>产品图册</h1>
+      <span class="count" id="countText">加载中…</span>
+    </div>
+    <div class="controls">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="搜索编号 / 文件名…" autocomplete="off">
+      </div>
+      <select id="catSelect"><option value="">全部分类</option></select>
+      <select id="sizeSelect"><option value="">全部尺寸</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的图片</div>
+  <div class="sentinel" id="sentinel"></div>
+  <div class="loading-more" id="loadingMore" style="display:none">加载更多…</div>
+</main>
+
+<div class="lb" id="lb">
+  <button class="close" id="lbClose" title="关闭 (Esc)">×</button>
+  <button class="nav" id="prev" title="上一张 (←)">‹</button>
+  <img id="lbImg" alt="">
+  <button class="nav" id="next" title="下一张 (→)">›</button>
+  <div class="meta">
+    <span><b id="lbName"></b></span>
+    <span id="lbSize"></span>
+    <a class="dl" id="lbDl" href="#" download>保存此图</a>
+  </div>
+</div>
+
+<script>
+const PAGE = 120;          // 每次追加渲染的数量
+let ALL = [], VIEW = [], rendered = 0, current = -1, activeSeries = '';
+const $ = id => document.getElementById(id);
+const grid = $('grid'), sentinel = $('sentinel');
+
+function fmtText(){ $('countText').textContent = `共 ${VIEW.length} 张` + (VIEW.length!==ALL.length?` / ${ALL.length}`:''); }
+
+function card(item){
+  const el = document.createElement('figure');
+  el.className = 'card';
+  el.dataset.id = item.id;
+  el.innerHTML = `<div class="ph">▧</div>
+    <img loading="lazy" decoding="async" src="${item.thumb}" alt="${item.id}">
+    <span class="tag">${item.size}</span>`;
+  const img = el.querySelector('img');
+  img.addEventListener('load', ()=> img.classList.add('loaded'));
+  img.addEventListener('error', ()=>{ el.querySelector('.ph').textContent='!'; });
+  el.addEventListener('click', ()=> openLightbox(item));
+  return el;
+}
+
+function renderMore(){
+  if (rendered >= VIEW.length) return;
+  const frag = document.createDocumentFragment();
+  const end = Math.min(rendered + PAGE, VIEW.length);
+  for (let i=rendered;i<end;i++) frag.appendChild(card(VIEW[i]));
+  grid.appendChild(frag);
+  rendered = end;
+  $('loadingMore').style.display = rendered < VIEW.length ? 'block' : 'none';
+}
+
+function resetAndRender(){
+  grid.innerHTML = ''; rendered = 0;
+  fmtText();
+  $('empty').style.display = VIEW.length? 'none':'block';
+  renderMore();
+}
+
+function applyFilter(){
+  const q = $('search').value.trim().toLowerCase();
+  const cat = $('catSelect').value;
+  const size = $('sizeSelect').value;
+  VIEW = ALL.filter(it =>
+     (!cat || it.cat===cat) && (!size || it.size===size) &&
+     (!activeSeries || it.series===activeSeries) &&
+     (!q || it.id.toLowerCase().includes(q))
+  );
+  resetAndRender();
+}
+
+// 无限滚动
+const io = new IntersectionObserver(es=>{
+  if (es[0].isIntersecting) renderMore();
+}, {rootMargin:'800px'});
+io.observe(sentinel);
+
+// 灯箱
+const lb=$('lb');
+function openLightbox(item){
+  current = VIEW.indexOf(item);
+  showItem(item);
+  lb.classList.add('open');
+}
+function showItem(item){
+  const img=$('lbImg'); img.src = item.preview;
+  $('lbName').textContent = item.id;
+  $('lbSize').textContent = item.size;
+  const dl=$('lbDl'); dl.href = encodeURI(item.preview); dl.setAttribute('download', item.id + '.webp');
+  // 预加载相邻
+  [current-1,current+1].forEach(i=>{ if(VIEW[i]){ const p=new Image(); p.src=VIEW[i].preview; }});
+}
+function step(d){
+  if(current<0) return;
+  const n=current+d; if(n<0||n>=VIEW.length) return;
+  current=n; showItem(VIEW[current]);
+}
+$('lbClose').onclick=()=>lb.classList.remove('open');
+$('prev').onclick=e=>{e.stopPropagation(); step(-1);};
+$('next').onclick=e=>{e.stopPropagation(); step(1);};
+lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('open'); });
+document.addEventListener('keydown', e=>{
+  if(!lb.classList.contains('open')) return;
+  if(e.key==='Escape') lb.classList.remove('open');
+  if(e.key==='ArrowLeft') step(-1);
+  if(e.key==='ArrowRight') step(1);
+});
+
+// 初始化
+async function init(){
+  try{
+    const res = await fetch('manifest.json', {cache:'no-store'});
+    const data = await res.json();
+    ALL = data.items;
+    // 分类下拉
+    const cats = [...new Set(ALL.map(i=>i.cat))].sort();
+    const sizes = [...new Set(ALL.map(i=>i.size))].sort();
+    cats.forEach(c=> $('catSelect').insertAdjacentHTML('beforeend', `<option value="${c}">${c}（${ALL.filter(i=>i.cat===c).length}）</option>`));
+    sizes.forEach(s=> $('sizeSelect').insertAdjacentHTML('beforeend', `<option value="${s}">${s}（${ALL.filter(i=>i.size===s).length}）</option>`));
+    // 系列 chips（主浏览维度）
+    const chips=$('chips');
+    const seriesCount = [...ALL.reduce((m,i)=>m.set(i.series,(m.get(i.series)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]);
+    chips.insertAdjacentHTML('beforeend', `<button class="chip active" data-series="">全部系列</button>`);
+    seriesCount.forEach(([s,n])=> chips.insertAdjacentHTML('beforeend', `<button class="chip" data-series="${s}">${s} ${n}</button>`));
+    chips.addEventListener('click', e=>{
+      const b=e.target.closest('.chip'); if(!b) return;
+      chips.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      activeSeries = b.dataset.series;
+      applyFilter();
+    });
+    VIEW = ALL.slice();
+    resetAndRender();
+  }catch(err){
+    $('countText').textContent='加载失败';
+    $('empty').style.display='block';
+    $('empty').textContent='manifest.json 加载失败：'+err.message+'（请用本地服务器打开，不要直接双击 file://）';
+  }
+}
+$('search').addEventListener('input', applyFilter);
+$('catSelect').addEventListener('change', applyFilter);
+$('sizeSelect').addEventListener('change', applyFilter);
+init();
+</script>
+</body>
+</html>
