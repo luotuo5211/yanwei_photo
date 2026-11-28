@@ -29,11 +29,32 @@ PHOTO_DIR = os.path.join(ROOT, "photos")      # 投放新图的目录（不发�
 THUMB_DIR = os.path.join(ROOT, "thumbs")
 PREVIEW_DIR = os.path.join(ROOT, "preview")
 MANIFEST = os.path.join(ROOT, "manifest.json")
+CATEGORIES = os.path.join(ROOT, "categories.json")
 EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif")
 SIZE_RE = re.compile(r"(\d+)[xX](\d+)cm$")
 WM = None  # 水印文本；None 表示不打水印
 EXTRA_SRC = []
 FORCE = False
+
+
+CAT_MAP = {}
+CAT_DEFAULT = "其他"
+
+
+def load_categories():
+    """读取 categories.json（series码 -> 中文分类）。缺失时全部归为“其他”。"""
+    global CAT_MAP, CAT_DEFAULT
+    try:
+        with open(CATEGORIES, encoding="utf-8") as f:
+            data = json.load(f)
+        CAT_DEFAULT = data.get("_默认", "其他")
+        CAT_MAP = {k.upper(): v for k, v in data.items() if not k.startswith("_")}
+    except Exception:
+        CAT_MAP, CAT_DEFAULT = {}, "其他"
+
+
+def cat_zh_of(series):
+    return CAT_MAP.get((series or "").upper(), CAT_DEFAULT)
 
 
 def parse_meta(fn):
@@ -153,6 +174,7 @@ def process(args):
             prev.save(prev_path, "WEBP", quality=80, method=6)
         cat, size, series = parse_meta(fn)
         return dict(id=os.path.splitext(fn)[0], file=fn, cat=cat, size=size, series=series,
+                    cat_zh=cat_zh_of(series),
                     thumb="thumbs/" + fn + ".webp",
                     preview="preview/" + fn + ".webp", w=w, h=h)
     except Exception as e:
@@ -199,6 +221,7 @@ def main():
     WM = None if args.no_watermark else args.watermark
     EXTRA_SRC = [os.path.abspath(s) for s in args.src]
     FORCE = args.force
+    load_categories()
 
     os.makedirs(PHOTO_DIR, exist_ok=True)
     os.makedirs(THUMB_DIR, exist_ok=True)
@@ -246,11 +269,13 @@ def main():
             it = dict(id=iid, file=fn, cat=cat, size=size, series=series,
                       thumb="thumbs/" + fn + ".webp",
                       preview="preview/" + fn + ".webp", w=0, h=0)
+        it["cat_zh"] = cat_zh_of(it.get("series"))
         items.append(it)
     for iid, it in fresh.items():
         if iid in seen_ids:
             continue
         seen_ids.add(iid)
+        it["cat_zh"] = cat_zh_of(it.get("series"))
         items.append(it)
 
     items.sort(key=lambda x: (x["cat"], x["id"]))
@@ -260,6 +285,7 @@ def main():
                     cats=sorted({i["cat"] for i in items}),
                     series=sorted({i["series"] for i in items}),
                     sizes=sorted({i["size"] for i in items}),
+                    cats_zh=sorted({i["cat_zh"] for i in items}),
                     items=items)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))

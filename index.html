@@ -6,122 +6,151 @@
 <title>产品图册 · 在线选款</title>
 <style>
   :root{
-    --bg:#0f1115; --panel:#171a21; --card:#1d212b; --line:#2a2f3a;
-    --text:#e8eaed; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#6ee7b7;
-    --radius:12px;
+    --bg:#0b0d12; --panel:#141821; --card:#1b202a; --line:#272e3d;
+    --text:#e8eaef; --muted:#8b93a5; --accent:#6366f1; --accent2:#06b6d4;
+    --radius:12px; --shadow:0 20px 40px rgba(0,0,0,.45);
+    --cat-动物:#10b981; --cat-风景:#3b82f6; --cat-花卉:#ec4899; --cat-节庆:#f59e0b;
+    --cat-人物:#8b5cf6; --cat-装饰画:#64748b; --cat-卡通:#f97316; --cat-艺术画:#a855f7;
+    --cat-十字绣:#22c55e; --cat-其他:#64748b;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{
     background:var(--bg); color:var(--text);
-    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,"PingFang SC",sans-serif;
     -webkit-font-smoothing:antialiased;
   }
+  /* ---------- header ---------- */
   header{
-    position:sticky; top:0; z-index:20;
-    background:rgba(15,17,21,.85); backdrop-filter:blur(12px);
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,13,18,.75); backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line);
   }
   .bar{
-    max-width:1500px; margin:0 auto; padding:12px 18px;
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    max-width:1400px; margin:0 auto; padding:11px 18px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
   }
-  .brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
-  .brand h1{font-size:16px; margin:0; letter-spacing:.5px}
-  .brand .count{color:var(--muted); font-size:12px}
-  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
-  .search{
-    position:relative;
-  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 8px var(--accent)}
+  .brand h1{font-size:17px; margin:0; letter-spacing:.6px; font-weight:700}
+  .brand p{font-size:12px; color:var(--muted); margin:0; line-height:1}
+  .count-badge{font-size:12.5px; padding:4px 11px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--muted); margin-left:10px}
+  .controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .search{position:relative; min-width:210px}
   .search input{
-    width:220px; max-width:46vw; background:var(--panel); border:1px solid var(--line);
-    color:var(--text); border-radius:10px; padding:9px 12px 9px 34px; outline:none;
-    transition:border-color .15s;
+    width:100%; max-width:33vw; background:var(--panel); border:1px solid var(--line);
+    color:var(--text); border-radius:10px; padding:9px 12px 9px 36px; outline:none;
+    transition:border-color .15s, box-shadow .15s; font-size:14px
   }
-  .search input:focus{border-color:var(--accent)}
-  .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:.6}
+  .search input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(99,102,241,.12)}
+  .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:.55}
   select{
     background:var(--panel); border:1px solid var(--line); color:var(--text);
-    border-radius:10px; padding:9px 10px; outline:none; cursor:pointer;
+    border-radius:10px; padding:8px 10px; outline:none; cursor:pointer; font-size:14px
   }
   select:focus{border-color:var(--accent)}
-  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  /* ---------- categories chips ---------- */
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin-top:8px}
   .chip{
-    background:var(--panel); border:1px solid var(--line); color:var(--muted);
-    padding:7px 12px; border-radius:999px; cursor:pointer; font-size:13px;
-    transition:.15s;
+    display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    font-size:13px; cursor:pointer; transition:.15s
   }
-  .chip:hover{color:var(--text)}
-  .chip.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
-
-  main{max-width:1500px; margin:0 auto; padding:16px 18px 80px}
+  .chip .dot{width:7px; height:7px; border-radius:50%; opacity:.9}
+  .chip:hover{color:#fff; border-color:#3a4152}
+  .chip.active{border-color:var(--accent); color:#fff; background:rgba(99,102,241,.15)}
+  .chip.active .dot{box-shadow:0 0 8px var(--accent)}
+  /* ---------- main ---------- */
+  main{max-width:1400px; margin:0 auto; padding:18px 18px 100px}
+  .header-note{margin-bottom:10px; color:var(--muted); font-size:13px}
+  .header-note b{color:var(--text)}
   .grid{
-    display:grid; gap:12px;
-    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+    display:grid; gap:11px;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
   }
   .card{
-    position:relative; margin:0; padding:0; border:1px solid var(--line);
-    background:linear-gradient(180deg,#20242e,#191c24);
-    border-radius:var(--radius); overflow:hidden; cursor:zoom-in;
-    aspect-ratio:3/4; display:flex; align-items:center; justify-content:center;
-    transition:transform .15s, border-color .15s, box-shadow .15s;
+    position:relative; border:1px solid var(--line);
+    background:linear-gradient(180deg,#20242e,#161921);
+    border-radius:var(--radius); overflow:hidden; cursor:zoom-in; display:flex; flex-direction:column;
+    transition:transform .18s,border-color .18s,box-shadow .18s;
+    aspect-ratio:3/4
   }
-  .card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 8px 24px rgba(0,0,0,.4)}
-  .card img{width:100%; height:100%; object-fit:contain; display:block; opacity:0; transition:opacity .3s}
+  .card:hover{transform:translateY(-4px); border-color:var(--accent); box-shadow:var(--shadow); z-index:2}
+  .card .wrap{position:relative; width:100%; height:100%; overflow:hidden; background:#0f1218}
+  .card .skel{
+    position:absolute; inset:0; background:linear-gradient(90deg,#1e232c 25%,#2a3140 50%,#1e232c 75%);
+    background-size:200% 100%; animation:shimmer 1.4s infinite; opacity:.55
+  }
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .card img{width:100%; height:100%; object-fit:contain; display:block; opacity:0; transition:opacity .4s ease}
   .card img.loaded{opacity:1}
-  .card .tag{
-    position:absolute; left:8px; bottom:8px; font-size:11px; padding:2px 7px;
-    border-radius:999px; background:rgba(0,0,0,.55); color:#cfd6e4;
-    backdrop-filter:blur(4px); pointer-events:none;
+  .card .cat-tag{
+    position:absolute; left:9px; top:9px; font-size:11px; font-weight:700;
+    padding:2.5px 8px; border-radius:999px; background:rgba(0,0,0,.5); color:#d8dee9; backdrop-filter:blur(5px); border:1px solid rgba(255,255,255,.08); pointer-events:none
   }
-  .card .ph{
+  .card .code-wrap{
+    position:absolute; left:0; right:0; bottom:0; padding:10px 12px;
+    background:linear-gradient(to top, rgba(11,13,18,.85), transparent);
+    display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none
+  }
+  .card .code{font-size:12px; font-weight:700; letter-spacing:.3px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:72%}
+  .card .size{font-size:11px; color:#9aa3b2; background:rgba(0,0,0,.45); padding:1px 6px; border-radius:6px; margin-left:8px; white-space:nowrap}
+  .card .hover-fx{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#3a4152; font-size:22px;
+    opacity:0; transition:opacity .25s; background:rgba(0,0,0,.35)
   }
-  .empty{text-align:center; color:var(--muted); padding:80px 20px}
-  .sentinel{height:40px}
-  .loading-more{text-align:center; color:var(--muted); padding:24px}
-
-  /* lightbox */
-  .lb{
-    position:fixed; inset:0; z-index:100; display:none;
-    background:rgba(0,0,0,.9); align-items:center; justify-content:center;
-    flex-direction:column;
-  }
+  .card:hover .hover-fx{opacity:1}
+  .card .zoomicn{width:42px; height:42px; border-radius:50%; border:2px solid rgba(255,255,255,.8); color:#fff; font-size:20px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px)}
+  .empty{text-align:center; color:var(--muted); padding:120px 20px}
+  .empty .ic{font-size:42px; margin-bottom:10px; opacity:.6}
+  .sentinel{height:56px}
+  .loading-more{text-align:center; color:var(--muted); padding:30px 0}
+  /* ---------- lightbox ---------- */
+  .lb{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(6,7,10,.92); backdrop-filter:blur(6px)}
   .lb.open{display:flex}
-  .lb img{
-    max-width:92vw; max-height:80vh; object-fit:contain;
-    border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.6);
-    background:#0a0c10;
+  .lb .stage{position:relative; display:inline-flex; align-items:center; justify-content:center; max-width:94vw; max-height:82vh}
+  .lb img{max-width:92vw; max-height:80vh; object-fit:contain; border-radius:10px; box-shadow:var(--shadow); background:#080a0f; display:block}
+  .lb .nav{
+    position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.18); background:rgba(20,24,33,.75); color:#fff; font-size:24px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); z-index:5
   }
-  .lb .meta{
-    margin-top:14px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
-    justify-content:center; color:var(--muted); font-size:13px;
-  }
-  .lb .meta b{color:var(--text); font-weight:600}
-  .lb a.dl{
-    color:var(--accent2); text-decoration:none; border:1px solid var(--line);
-    padding:6px 14px; border-radius:999px;
-  }
-  .lb a.dl:hover{background:var(--panel)}
-  .lb button.nav{
-    position:absolute; top:50%; transform:translateY(-50%);
-    width:52px; height:52px; border-radius:50%; border:1px solid var(--line);
-    background:rgba(30,34,44,.7); color:#fff; font-size:24px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);
-  }
-  .lb button.nav:hover{background:var(--accent); border-color:var(--accent)}
-  .lb #prev{left:18px} .lb #next{right:18px}
+  .lb .nav:hover{background:var(--accent); border-color:var(--accent)}
+  .lb #prev{left:-62px} .lb #next{right:-62px}
   .lb .close{
     position:absolute; top:16px; right:18px; width:44px; height:44px; border-radius:50%;
-    border:1px solid var(--line); background:rgba(30,34,44,.7); color:#fff; font-size:22px;
-    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,.18); background:rgba(20,24,33,.75); color:#fff; font-size:22px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:6
   }
   .lb .close:hover{background:#e5484d; border-color:#e5484d}
-  @media(max-width:600px){
-    .brand h1{font-size:14px}
-    .search input{width:150px}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px}
+  .lb .meta{
+    margin-top:14px; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:620px; text-align:center
+  }
+  .lb .meta .row{display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap}
+  .lb .code-big{font-size:16px; font-weight:800; letter-spacing:.4px; color:#fff; background:rgba(255,255,255,.06); padding:4px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.12)}
+  .lb .size-big{font-size:12.5px; color:var(--muted)}
+  .lb .cat-pill{font-size:12px; padding:3px 10px; border-radius:999px; color:#fff; border:1px solid rgba(255,255,255,.2)}
+  .lb .dl{
+    margin-top:6px; color:var(--accent2); text-decoration:none; border:1px solid var(--line);
+    padding:6px 16px; border-radius:999px; font-size:13.5px
+  }
+  .lb .dl:hover{background:var(--panel)}
+  /* ---------- footer ---------- */
+  footer{max-width:1400px; margin:0 auto; padding:26px 18px; color:var(--muted); font-size:12.5px; text-align:center; border-top:1px solid var(--line)}
+  footer b{color:var(--text)}
+  /* ---------- misc ---------- */
+  .topbtn{
+    position:fixed; right:18px; bottom:18px; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:#fff; font-size:20px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .25s
+  }
+  .topbtn.show{opacity:1; pointer-events:auto}
+  .topbtn:hover{background:var(--accent); border-color:var(--accent)}
+  @media(max-width:640px){
+    .header-note{font-size:12px}
+    .search input{max-width:200px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px}
+    .lb #prev{left:-44px} .lb #next{right:-44px}
+    .lb .meta{font-size:12px}
   }
 </style>
 </head>
@@ -129,24 +158,28 @@
 <header>
   <div class="bar">
     <div class="brand">
-      <h1>产品图册</h1>
-      <span class="count" id="countText">加载中…</span>
+      <div class="dot"></div>
+      <div>
+        <h1>产品图册</h1>
+        <p>样品选款 · 点击卡片预览大图</p>
+      </div>
+      <span class="count-badge" id="countText">载入中…</span>
     </div>
     <div class="controls">
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="search" type="search" placeholder="搜索编号 / 文件名…" autocomplete="off">
+        <input id="search" type="search" placeholder="搜索编号、文件名…" autocomplete="off">
       </div>
-      <select id="catSelect"><option value="">全部分类</option></select>
       <select id="sizeSelect"><option value="">全部尺寸</option></select>
     </div>
-    <div class="chips" id="chips"></div>
   </div>
+  <div class="chips" id="chips"></div>
 </header>
 
 <main>
+  <div class="header-note" id="noteText">筛选分类可快速定位；编码显示于卡片底部，文件名即产品编号。</div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">没有匹配的图片</div>
+  <div class="empty" id="empty" style="display:none"><div class="ic">🔍</div><div>没有匹配的图片</div><div style="margin-top:6px; font-size:12.5px">尝试更换分类或关键词</div></div>
   <div class="sentinel" id="sentinel"></div>
   <div class="loading-more" id="loadingMore" style="display:none">加载更多…</div>
 </main>
@@ -154,33 +187,81 @@
 <div class="lb" id="lb">
   <button class="close" id="lbClose" title="关闭 (Esc)">×</button>
   <button class="nav" id="prev" title="上一张 (←)">‹</button>
-  <img id="lbImg" alt="">
+  <div class="stage"><img id="lbImg" alt=""></div>
   <button class="nav" id="next" title="下一张 (→)">›</button>
   <div class="meta">
-    <span><b id="lbName"></b></span>
-    <span id="lbSize"></span>
+    <div class="row"><span id="lbCode" class="code-big"></span><span id="lbCat" class="cat-pill"></span></div>
+    <div class="row"><span id="lbSize" class="size-big"></span></div>
     <a class="dl" id="lbDl" href="#" download>保存此图</a>
   </div>
 </div>
 
-<script>
-const PAGE = 120;          // 每次追加渲染的数量
-let ALL = [], VIEW = [], rendered = 0, current = -1, activeSeries = '';
-const $ = id => document.getElementById(id);
-const grid = $('grid'), sentinel = $('sentinel');
+<button class="topbtn" id="topBtn" title="回到顶部">↑</button>
+<footer>
+  共 <b id="footCount">0</b> 张样品 · 更新 <b id="footDate"></b> · 文件名即产品编号 · 仅供选款参考，请勿外传
+</footer>
 
-function fmtText(){ $('countText').textContent = `共 ${VIEW.length} 张` + (VIEW.length!==ALL.length?` / ${ALL.length}`:''); }
+<script>
+const PAGE = 140;
+const CAT_COLOR = {
+  动物:"var(--cat-动物)", 风景:"var(--cat-风景)", 花卉:"var(--cat-花卉)", 节庆:"var(--cat-节庆)",
+  人物:"var(--cat-人物)", 装饰画:"var(--cat-装饰画)", 卡通:"var(--cat-卡通)", 艺术画:"var(--cat-艺术画)",
+  十字绣:"var(--cat-十字绣)", 其他:"var(--cat-其他)"
+};
+let ALL = [], VIEW = [], rendered = 0, activeCat = '', current = -1;
+const $ = id => document.getElementById(id);
+const grid = $('grid'), chips = $('chips');
+
+function codeOf(id){
+  return id.replace(/-\d+x\d+cm$/i, '');
+}
+
+function fmtText(){
+  const shown = VIEW.length, total = ALL.length;
+  $('countText').textContent = `共 ${shown} 张` + (shown!==total?` / ${total}`:'');
+  $('footCount').textContent = total;
+}
+
+function categoryHtml(cat, n, active){
+  const color = CAT_COLOR[cat] || CAT_COLOR.其他;
+  return `<button class="chip${active?' active':''}" data-cat="${cat}">
+    <span class="dot" style="background:${color}"></span>${cat}（${n}）</button>`;
+}
+
+function renderChips(){
+  const counts = {};
+  VIEW.forEach(it=> counts[it.cat_zh] = (counts[it.cat_zh]||0)+1);
+  const order = Object.keys(CAT_COLOR).filter(c=> counts[c]);
+  let html = categoryHtml('全部', ALL.length, !activeCat);
+  order.forEach(c=> html += categoryHtml(c, counts[c], activeCat===c));
+  chips.innerHTML = html;
+  chips.addEventListener('click', e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    chips.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    activeCat = b.dataset.cat;
+    applyFilter();
+  }, {passive:true});
+}
 
 function card(item){
   const el = document.createElement('figure');
   el.className = 'card';
   el.dataset.id = item.id;
-  el.innerHTML = `<div class="ph">▧</div>
-    <img loading="lazy" decoding="async" src="${item.thumb}" alt="${item.id}">
-    <span class="tag">${item.size}</span>`;
+  const catColor = CAT_COLOR[item.cat_zh] || CAT_COLOR.其他;
+  el.innerHTML = `
+    <div class="wrap">
+      <div class="skel"></div>
+      <img loading="lazy" decoding="async" src="${item.thumb}" alt="${item.id}">
+      <span class="cat-tag" style="color:${catColor}; border-color:${catColor}40">${item.cat_zh}</span>
+      <div class="code-wrap">
+        <div class="code">${codeOf(item.id)} <span class="size">${item.size}</span></div>
+      </div>
+      <div class="hover-fx"><div class="zoomicn">🔍</div></div>
+    </div>`;
   const img = el.querySelector('img');
-  img.addEventListener('load', ()=> img.classList.add('loaded'));
-  img.addEventListener('error', ()=>{ el.querySelector('.ph').textContent='!'; });
+  img.addEventListener('load', ()=>{ img.classList.add('loaded'); el.querySelector('.skel').remove(); });
+  img.addEventListener('error', ()=>{ el.querySelector('.skel').textContent='!'; el.querySelector('.skel').style.display='flex'; el.querySelector('.skel').style.alignItems='center'; el.querySelector('.skel').style.justifyContent='center'; el.querySelector('.skel').style.fontSize='24px'; });
   el.addEventListener('click', ()=> openLightbox(item));
   return el;
 }
@@ -198,18 +279,17 @@ function renderMore(){
 function resetAndRender(){
   grid.innerHTML = ''; rendered = 0;
   fmtText();
+  renderChips();
   $('empty').style.display = VIEW.length? 'none':'block';
   renderMore();
 }
 
 function applyFilter(){
   const q = $('search').value.trim().toLowerCase();
-  const cat = $('catSelect').value;
   const size = $('sizeSelect').value;
   VIEW = ALL.filter(it =>
-     (!cat || it.cat===cat) && (!size || it.size===size) &&
-     (!activeSeries || it.series===activeSeries) &&
-     (!q || it.id.toLowerCase().includes(q))
+     (!activeCat || it.cat_zh===activeCat) && (!size || it.size===size) &&
+     (!q || it.id.toLowerCase().includes(q) || codeOf(it.id).toLowerCase().includes(q))
   );
   resetAndRender();
 }
@@ -217,8 +297,8 @@ function applyFilter(){
 // 无限滚动
 const io = new IntersectionObserver(es=>{
   if (es[0].isIntersecting) renderMore();
-}, {rootMargin:'800px'});
-io.observe(sentinel);
+}, {rootMargin:'1000px'});
+io.observe($('sentinel'));
 
 // 灯箱
 const lb=$('lb');
@@ -226,13 +306,19 @@ function openLightbox(item){
   current = VIEW.indexOf(item);
   showItem(item);
   lb.classList.add('open');
+  document.body.style.overflow='hidden';
 }
 function showItem(item){
   const img=$('lbImg'); img.src = item.preview;
-  $('lbName').textContent = item.id;
+  $('lbCode').textContent = codeOf(item.id);
+  $('lbCat').textContent = item.cat_zh;
+  $('lbCat').style.background = `rgba(255,255,255,.08)`;
+  $('lbCat').style.borderColor = `rgba(255,255,255,.25)`;
+  // 给分类药色上对应色
+  const c = CAT_COLOR[item.cat_zh];
+  if(c){ $('lbCat').style.color = c; $('lbCat').style.borderColor = c + '40'; }
   $('lbSize').textContent = item.size;
-  const dl=$('lbDl'); dl.href = encodeURI(item.preview); dl.setAttribute('download', item.id + '.webp');
-  // 预加载相邻
+  const dl=$('lbDl'); dl.href = encodeURI(item.preview); dl.setAttribute('download', codeOf(item.id) + '.webp');
   [current-1,current+1].forEach(i=>{ if(VIEW[i]){ const p=new Image(); p.src=VIEW[i].preview; }});
 }
 function step(d){
@@ -240,13 +326,13 @@ function step(d){
   const n=current+d; if(n<0||n>=VIEW.length) return;
   current=n; showItem(VIEW[current]);
 }
-$('lbClose').onclick=()=>lb.classList.remove('open');
+$('lbClose').onclick=()=>{ lb.classList.remove('open'); document.body.style.overflow=''; };
 $('prev').onclick=e=>{e.stopPropagation(); step(-1);};
 $('next').onclick=e=>{e.stopPropagation(); step(1);};
-lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('open'); });
+lb.addEventListener('click', e=>{ if(e.target===lb) $('lbClose').click(); });
 document.addEventListener('keydown', e=>{
   if(!lb.classList.contains('open')) return;
-  if(e.key==='Escape') lb.classList.remove('open');
+  if(e.key==='Escape') $('lbClose').click();
   if(e.key==='ArrowLeft') step(-1);
   if(e.key==='ArrowRight') step(1);
 });
@@ -257,34 +343,26 @@ async function init(){
     const res = await fetch('manifest.json', {cache:'no-store'});
     const data = await res.json();
     ALL = data.items;
-    // 分类下拉
-    const cats = [...new Set(ALL.map(i=>i.cat))].sort();
+    $('footDate').textContent = data.generated || '';
+    // 尺寸下拉
     const sizes = [...new Set(ALL.map(i=>i.size))].sort();
-    cats.forEach(c=> $('catSelect').insertAdjacentHTML('beforeend', `<option value="${c}">${c}（${ALL.filter(i=>i.cat===c).length}）</option>`));
-    sizes.forEach(s=> $('sizeSelect').insertAdjacentHTML('beforeend', `<option value="${s}">${s}（${ALL.filter(i=>i.size===s).length}）</option>`));
-    // 系列 chips（主浏览维度）
-    const chips=$('chips');
-    const seriesCount = [...ALL.reduce((m,i)=>m.set(i.series,(m.get(i.series)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]);
-    chips.insertAdjacentHTML('beforeend', `<button class="chip active" data-series="">全部系列</button>`);
-    seriesCount.forEach(([s,n])=> chips.insertAdjacentHTML('beforeend', `<button class="chip" data-series="${s}">${s} ${n}</button>`));
-    chips.addEventListener('click', e=>{
-      const b=e.target.closest('.chip'); if(!b) return;
-      chips.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-      activeSeries = b.dataset.series;
-      applyFilter();
-    });
+    sizes.forEach(s=> $('sizeSelect').insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`));
     VIEW = ALL.slice();
     resetAndRender();
   }catch(err){
     $('countText').textContent='加载失败';
     $('empty').style.display='block';
-    $('empty').textContent='manifest.json 加载失败：'+err.message+'（请用本地服务器打开，不要直接双击 file://）';
+    $('empty').innerHTML='<div class="ic">⚠️</div><div>manifest.json 加载失败</div><div style="margin-top:6px">'+(err.message||'')+'<br>请用本地服务器打开，不要直接双击 file://</div>';
   }
 }
 $('search').addEventListener('input', applyFilter);
-$('catSelect').addEventListener('change', applyFilter);
 $('sizeSelect').addEventListener('change', applyFilter);
+
+// 回到顶部
+window.addEventListener('scroll',()=>{
+  $('topBtn').classList.toggle('show', window.scrollY>260);
+});
+$('topBtn').onclick=()=>window.scrollTo({top:0, behavior:'smooth'});
 init();
 </script>
 </body>
