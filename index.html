@@ -8,43 +8,43 @@
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
   :root{
-    /* 北欧原木色系 */
-    --wall:#f7f4ec;
-    --wall-2:#efe8d8;
-    --wall-3:#e8dfc8;
-    --ink:#4a3f32;
-    --muted:#8c7a66;
-    --muted-2:#b8a88e;
-    --line:rgba(100,80,60,.10);
-    --line-2:rgba(150,130,100,.22);
-    --wood:#d9b47a;
-    --wood-hi:#f4d9a8;
-    --wood-dark:#c99a5f;
-    --mat:#fdfaf5;
-    --mat-shadow:rgba(100,80,60,.06);
-    --shadow:0 18px 34px -10px rgba(60,45,30,.35);
+    /* 深木复古色系 */
+    --wall:#2d1e15;
+    --wall-2:#3a2a1e;
+    --wall-3:#4a3a2e;
+    --ink:#f5e6d3;
+    --muted:#c9b18a;
+    --muted-2:#a88f6c;
+    --line:rgba(200,170,120,.15);
+    --line-2:rgba(160,130,90,.3);
+    --wood:#6f4e37;
+    --wood-hi:#a67c52;
+    --wood-dark:#4a3223;
+    --mat:#fdf5e7;
+    --mat-shadow:rgba(0,0,0,.15);
+    --shadow:0 20px 40px -10px rgba(0,0,0,.6);
     --serif:"Playfair Display","Noto Serif SC","Songti SC","STSong",Georgia,serif;
     --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
     --cat-动物:#7aa88a; --cat-风景:#6f9dc4; --cat-花卉:#c98a9b; --cat-节庆:#c69a5f;
     --cat-人物:#9a86c4; --cat-装饰画:#8a8f99; --cat-卡通:#d19a6a; --cat-艺术画:#b28fc0;
     --cat-十字绣:#7fb59a; --cat-其他:#8a8f99;
-  }
+  }}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   html,body{margin:0;min-height:100%}
   body{
     color:var(--ink); font:15px/1.6 var(--sans);
     background:
-      radial-gradient(110% 70% at 50% -14%, rgba(255,253,250,.92), transparent 62%),
-      radial-gradient(100% 65% at 92% 6%, rgba(215,188,120,.11), transparent 62%),
-      radial-gradient(75% 75% at 6% 48%, rgba(150,130,100,.09), transparent 62%),
-      linear-gradient(160deg, #f7f4ec, #efe8d8 45%, #e8dfc8);
+      radial-gradient(110% 70% at 50% -14%, rgba(60,40,25,.15), transparent 62%),
+      radial-gradient(100% 65% at 92% 6%, rgba(166,124,82,.12), transparent 62%),
+      radial-gradient(75% 75% at 6% 48%, rgba(100,80,60,.1), transparent 62%),
+      linear-gradient(160deg, #2d1e15, #3a2a1e 45%, #4a3a2e);
     background-attachment:fixed;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
   header{
     position:sticky; top:0; z-index:50;
-    background:rgba(247,244,236,.82); backdrop-filter:blur(20px) saturate(130%);
+    background:rgba(45,30,21,.88); backdrop-filter:blur(20px) saturate(130%);
     -webkit-backdrop-filter:blur(20px) saturate(130%);
     border-bottom:1px solid var(--line);
   }
@@ -148,7 +148,7 @@
     position:relative;
     padding:7px;
     border-radius:2px;
-    background:linear-gradient(135deg,#c99a5f,#f4d9a8,#d9b47a,#f4d9a8,#c99a5f);
+    background:linear-gradient(135deg,#4a3223,#6f4e37,#5d4037,#6f4e37,#4a3223);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.58),
       inset -1px 0 0 rgba(255,255,255,.58),
@@ -167,17 +167,17 @@
   .card .art{
     position:relative;
     aspect-ratio:3/4;
-    background:#f3eedf;
+    background:#3a2a1e;
     overflow:hidden;
     border-radius:1px;
   }
   .card .skel{
     position:absolute; inset:6px; border-radius:1px;
-    background:linear-gradient(90deg,#e6d8bd 25%,#efe4d0 50%,#e6d8bd 75%);
+    background:linear-gradient(90deg,#4a3a2e 25%,#5d4037 50%,#4a3a2e 75%);
     background-size:200% 100%; animation:shimmer 1.5s infinite; opacity:.8
   }
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-  .card img{width:100%; height:100%; object-fit:contain; background:#eadfcd; display:block; opacity:0; transition:opacity .45s ease, transform .5s cubic-bezier(.2,.7,.2,1)}
+  .card img{width:100%; height:100%; object-fit:contain; background:#35281c; display:block; opacity:0; transition:opacity .45s ease, transform .5s cubic-bezier(.2,.7,.2,1)}
   .card img.loaded{opacity:1}
   .card:hover img.loaded{transform:scale(1.02)}
   /* 悬停放大镜 */
@@ -216,7 +216,7 @@
   .lb .stage{position:relative; display:inline-flex; align-items:center; justify-content:center; max-width:94vw; max-height:82vh}
   .lb .lb-frame{
     position:relative; padding:16px 16px 20px; border-radius:3px;
-    background:linear-gradient(135deg,#c99a5f,#f4d9a8,#d9b47a,#f4d9a8,#c99a5f);
+    background:linear-gradient(135deg,#4a3223,#6f4e37,#5d4037,#6f4e37,#4a3223);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.5),
       inset -1px 0 0 rgba(255,255,255,.5),
@@ -224,8 +224,8 @@
       inset 1px 0 3px rgba(0,0,0,.45),
       0 24px 50px -14px rgba(0,0,0,.7);
   }
-  .lb .lb-mat{padding:12px; background:#fdfaf5; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); border-radius:1px}
-  .lb img{max-width:90vw; max-height:78vh; object-fit:contain; background:#eadfcd; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); display:block}
+  .lb .lb-mat{padding:12px; background:#fdf5e7; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); border-radius:1px}
+  .lb img{max-width:90vw; max-height:78vh; object-fit:contain; background:#35281c; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); display:block}
   .lb .nav{
     position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%;
     border:1px solid rgba(255,255,255,.14); background:rgba(24,20,16,.7); color:#e8dfce; font-size:24px;
