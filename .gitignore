@@ -6,7 +6,13 @@
 /*.bmp
 /*.gif
 
+# 新图投放目录（只发布带水印的缩略图/预览图，不发布原图）
+/photos/
+
 # 本地测试文件
 /_wm_*.png
+/thumbs/_wm*
+/preview/_wm*
 /__pycache__/
 *.py[cod]
+*.log

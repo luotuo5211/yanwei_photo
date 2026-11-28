@@ -1,20 +1,40 @@
 #!/usr/bin/env python3
-"""扫描产品图目录，生成缩略图(thumbs)与预览图(preview)，并输出 manifest.json。
+"""产品图册生成器（可维护版）
+
+维护方式：
+  1. 把新图片放进 photos/ 目录（命名建议：分类-编号-尺寸cm.jpg，如 DW-00123-30x40cm.jpg）
+  2. 双击「更新并发布.bat」，自动生成缩略图、重建 manifest.json、提交并推送
+     GitHub Pages 会在 1-2 分钟内自动更新网站。
+
+特性：
+  - 增量处理：缩略图/预览图已存在且比原图新时自动跳过，只处理新增图片
+  - manifest 以 thumbs/ 为准重建：原始大图删除后，已发布条目不会丢失
+  - 自动剔除已不存在的条目；_wm* 测试图自动忽略
+  - 网站页面(index.html)与之前完全一致，无需改动
+
 用法:
-  python build_gallery.py                # 处理全部
-  python build_gallery.py --limit 20     # 只处理前20张(测试)
-  python build_gallery.py --workers 8    # 并发线程数
+  python build_gallery.py                 # 增量更新全部
+  python build_gallery.py --force         # 强制重新生成所有缩略图/预览图
+  python build_gallery.py --src 其他目录   # 额外扫描一个目录（可重复）
+  python build_gallery.py --limit 20      # 只处理前20张（测试用）
+  python build_gallery.py --workers 8     # 并发线程数
+  python build_gallery.py --no-watermark  # 不打水印（默认打）
 """
-import os, sys, json, time, argparse, re, math
+import os, sys, json, time, argparse, re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 
-SRC = r"C:\Users\Administrator\Desktop\github仓库建立"
-THUMB_DIR = os.path.join(SRC, "thumbs")
-PREVIEW_DIR = os.path.join(SRC, "preview")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PHOTO_DIR = os.path.join(ROOT, "photos")      # 投放新图的目录（不发布原图）
+THUMB_DIR = os.path.join(ROOT, "thumbs")
+PREVIEW_DIR = os.path.join(ROOT, "preview")
+MANIFEST = os.path.join(ROOT, "manifest.json")
 EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif")
 SIZE_RE = re.compile(r"(\d+)[xX](\d+)cm$")
 WM = None  # 水印文本；None 表示不打水印
+EXTRA_SRC = []
+FORCE = False
+
 
 def parse_meta(fn):
     base = os.path.splitext(fn)[0]
@@ -27,6 +47,7 @@ def parse_meta(fn):
     size = f"{sm.group(1)}x{sm.group(2)}cm" if sm else "other"
     return cat, size, series
 
+
 def to_rgb(im):
     if im.mode in ("RGB", "RGBA", "L"):
         return im
@@ -34,8 +55,10 @@ def to_rgb(im):
         return im.convert("RGBA")
     return im.convert("RGB")
 
+
 WM_FONTS = [r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\msyh.ttc",
             r"C:\Windows\Fonts\arialbd.ttf", r"C:\Windows\Fonts\arial.ttf"]
+
 
 def load_font(sz):
     for p in WM_FONTS:
@@ -45,6 +68,7 @@ def load_font(sz):
             except Exception:
                 continue
     return ImageFont.load_default()
+
 
 def add_watermark(im, text, opacity=72):
     """平铺斜向半透明文字水印（用小印章平铺，速度快、随尺寸自适应）。"""
@@ -73,8 +97,45 @@ def add_watermark(im, text, opacity=72):
         row += 1
     return Image.alpha_composite(im, ov)
 
-def process(fn):
-    path = os.path.join(SRC, fn)
+
+def collect_sources():
+    """收集需要处理的原图：photos/ + 仓库根目录 + --src 附加目录。返回 [(fn, path)]。"""
+    out, seen = [], set()
+    dirs = [PHOTO_DIR, ROOT] + EXTRA_SRC
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            p = os.path.join(d, f)
+            if not os.path.isfile(p) or not f.lower().endswith(EXTS):
+                continue
+            if f.lower().startswith("_wm"):   # 本地测试图，不发布
+                continue
+            if f in seen:
+                continue
+            seen.add(f)
+            out.append((f, p))
+    return out
+
+
+def up_to_date(src_path, thumb_path, prev_path):
+    if FORCE:
+        return False
+    if not (os.path.exists(thumb_path) and os.path.exists(prev_path)):
+        return False
+    try:
+        return os.path.getmtime(thumb_path) >= os.path.getmtime(src_path) and \
+               os.path.getmtime(prev_path) >= os.path.getmtime(src_path)
+    except OSError:
+        return False
+
+
+def process(args):
+    fn, path = args
+    thumb_path = os.path.join(THUMB_DIR, fn + ".webp")
+    prev_path = os.path.join(PREVIEW_DIR, fn + ".webp")
+    if up_to_date(path, thumb_path, prev_path):
+        return {"__skip__": fn}
     try:
         with Image.open(path) as im:
             im = ImageOps.exif_transpose(im)
@@ -84,12 +145,12 @@ def process(fn):
             thumb.thumbnail((640, 640), Image.LANCZOS)
             if WM:
                 thumb = add_watermark(thumb, WM)
-            thumb.save(os.path.join(THUMB_DIR, fn + ".webp"), "WEBP", quality=75, method=6)
+            thumb.save(thumb_path, "WEBP", quality=75, method=6)
             prev = im.copy()
             prev.thumbnail((1280, 1280), Image.LANCZOS)
             if WM:
                 prev = add_watermark(prev, WM)
-            prev.save(os.path.join(PREVIEW_DIR, fn + ".webp"), "WEBP", quality=80, method=6)
+            prev.save(prev_path, "WEBP", quality=80, method=6)
         cat, size, series = parse_meta(fn)
         return dict(id=os.path.splitext(fn)[0], file=fn, cat=cat, size=size, series=series,
                     thumb="thumbs/" + fn + ".webp",
@@ -97,61 +158,122 @@ def process(fn):
     except Exception as e:
         return {"__error__": f"{fn}: {e}"}
 
+
+def load_old_manifest():
+    try:
+        with open(MANIFEST, encoding="utf-8") as f:
+            data = json.load(f)
+        return {it["id"]: it for it in data.get("items", [])}
+    except Exception:
+        return {}
+
+
+def scan_published():
+    """以 thumbs/ 为准，列出已发布的条目 [(fn)]，要求 preview 同时存在。"""
+    out = []
+    if not os.path.isdir(THUMB_DIR):
+        return out
+    for name in sorted(os.listdir(THUMB_DIR)):
+        if not name.lower().endswith(".webp"):
+            continue
+        fn = name[:-5]  # 去掉 .webp，得到原始文件名（含扩展名）
+        if fn.lower().startswith("_wm"):
+            continue
+        if not os.path.exists(os.path.join(PREVIEW_DIR, name)):
+            continue
+        out.append(fn)
+    return out
+
+
 def main():
-    global SRC, THUMB_DIR, PREVIEW_DIR, WM
+    global WM, EXTRA_SRC, FORCE
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=SRC)
+    ap.add_argument("--src", action="append", default=[], help="额外扫描的目录（可重复）")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=min(8, (os.cpu_count() or 4)))
     ap.add_argument("--watermark", default="选款样品 · 请勿盗用")
     ap.add_argument("--no-watermark", action="store_true")
+    ap.add_argument("--force", action="store_true", help="强制重新生成所有缩略图/预览图")
     args = ap.parse_args()
 
     WM = None if args.no_watermark else args.watermark
-    src = args.src
-    os.makedirs(os.path.join(src, "thumbs"), exist_ok=True)
-    os.makedirs(os.path.join(src, "preview"), exist_ok=True)
-    SRC = src
-    THUMB_DIR = os.path.join(src, "thumbs")
-    PREVIEW_DIR = os.path.join(src, "preview")
+    EXTRA_SRC = [os.path.abspath(s) for s in args.src]
+    FORCE = args.force
 
-    files = sorted(f for f in os.listdir(src)
-                   if os.path.isfile(os.path.join(src, f)) and f.lower().endswith(EXTS))
+    os.makedirs(PHOTO_DIR, exist_ok=True)
+    os.makedirs(THUMB_DIR, exist_ok=True)
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+
+    sources = collect_sources()
     if args.limit:
-        files = files[:args.limit]
-    total = len(files)
-    print(f"共 {total} 张，开始处理（线程 {args.workers}）...")
+        sources = sources[:args.limit]
+    print(f"待检查原图 {len(sources)} 张（photos/ 目录 + 根目录）...")
 
-    items, errors, done = [], [], 0
+    fresh, errors, done, skipped = {}, [], 0, 0
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(process, fn): fn for fn in files}
-        for fut in as_completed(futs):
-            r = fut.result()
-            if "__error__" in r:
-                errors.append(r["__error__"])
-            else:
-                items.append(r)
-            done += 1
-            if done % 100 == 0 or done == total:
-                el = time.time() - t0
-                rate = done / el if el else 0
-                print(f"  {done}/{total}  {rate:.1f} 张/秒  已用 {el:.0f}s  错误 {len(errors)}")
+    if sources:
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            futs = [ex.submit(process, s) for s in sources]
+            for fut in as_completed(futs):
+                r = fut.result()
+                done += 1
+                if "__skip__" in r:
+                    skipped += 1
+                elif "__error__" in r:
+                    errors.append(r["__error__"])
+                else:
+                    fresh[r["id"]] = r
+                if done % 100 == 0 or done == len(sources):
+                    el = time.time() - t0
+                    rate = done / el if el else 0
+                    print(f"  {done}/{len(sources)}  {rate:.1f} 张/秒  已用 {el:.0f}s  新增/更新 {len(fresh)}  错误 {len(errors)}")
+
+    # 重建 manifest：已发布的(thumbs 为准) + 本次新生成的
+    old = load_old_manifest()
+    items, seen_ids = [], set()
+    for fn in scan_published():
+        iid = os.path.splitext(fn)[0]
+        if iid in fresh or iid in seen_ids:
+            continue
+        seen_ids.add(iid)
+        base = old.get(iid)
+        if base and base.get("file") == fn:
+            it = dict(base)
+            it["thumb"] = "thumbs/" + fn + ".webp"
+            it["preview"] = "preview/" + fn + ".webp"
+        else:
+            cat, size, series = parse_meta(fn)
+            it = dict(id=iid, file=fn, cat=cat, size=size, series=series,
+                      thumb="thumbs/" + fn + ".webp",
+                      preview="preview/" + fn + ".webp", w=0, h=0)
+        items.append(it)
+    for iid, it in fresh.items():
+        if iid in seen_ids:
+            continue
+        seen_ids.add(iid)
+        items.append(it)
 
     items.sort(key=lambda x: (x["cat"], x["id"]))
+    new_ids = set(fresh) - set(old)
+    removed = [i for i in old if i not in seen_ids]
     manifest = dict(count=len(items), generated=time.strftime("%Y-%m-%d %H:%M:%S"),
                     cats=sorted({i["cat"] for i in items}),
                     series=sorted({i["series"] for i in items}),
                     sizes=sorted({i["size"] for i in items}),
                     items=items)
-    with open(os.path.join(src, "manifest.json"), "w", encoding="utf-8") as f:
+    with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
 
-    print(f"\n完成: {len(items)} 张，错误 {len(errors)}，用时 {time.time()-t0:.0f}s")
+    print(f"\n完成：共 {len(items)} 张（新增 {len(new_ids)}，更新 {len(fresh) - len(new_ids)}，"
+          f"移除 {len(removed)}，跳过未变 {skipped}），用时 {time.time() - t0:.0f}s")
+    if removed:
+        print("已移除(缩略图不存在的条目)：", ", ".join(removed[:10]) + (" ..." if len(removed) > 10 else ""))
     if errors:
-        print("错误明细(最多20条):")
+        print("错误明细(最多20条)：")
         for e in errors[:20]:
             print("  ", e)
+        sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
