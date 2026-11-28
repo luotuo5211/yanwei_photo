@@ -1,54 +1,53 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
 set GIT_TERMINAL_PROMPT=0
 
 echo ============================================
-echo   äº§å“å›¾å†Œ ä¸€é”®æ›´æ–°å¹¶å‘å¸ƒ
+echo   ²úÆ·Í¼²á Ò»¼ü¸üĞÂ²¢·¢²¼
 echo ============================================
 echo.
 
 where python >nul 2>nul
 if errorlevel 1 (
-  echo [é”™è¯¯] æ²¡æœ‰æ‰¾åˆ° pythonï¼Œè¯·å…ˆå®‰è£… Python å¹¶å‹¾é€‰ Add to PATH
+  echo [´íÎó] Ã»ÓĞÕÒµ½ python£¬ÇëÏÈ°²×° Python ²¢¹´Ñ¡ Add to PATH
   pause
   exit /b 1
 )
 
 if not exist photos mkdir photos
 
-echo === ç¬¬ 1 æ­¥ï¼šç”Ÿæˆç¼©ç•¥å›¾ / é¢„è§ˆå›¾ / manifest.json ===
+echo === µÚ 1 ²½£ºÉú³ÉËõÂÔÍ¼ / Ô¤ÀÀÍ¼ / manifest.json ===
 python build_gallery.py
 if errorlevel 1 (
   echo.
-  echo [é”™è¯¯] å›¾ç‰‡å¤„ç†å¤±è´¥ï¼Œè¯·çœ‹ä¸Šé¢çš„æŠ¥é”™ä¿¡æ¯
+  echo [´íÎó] Í¼Æ¬´¦ÀíÊ§°Ü£¬Çë¿´ÉÏÃæµÄ±¨´íĞÅÏ¢
   pause
   exit /b 1
 )
 echo.
 
-echo === ç¬¬ 2 æ­¥ï¼šæäº¤åˆ° Git ===
+echo === µÚ 2 ²½£ºÌá½»µ½ Git ===
 git add -A
 git diff --cached --quiet
 if errorlevel 1 (
-  git commit -m "æ›´æ–°å›¾å†Œ %date% %time%"
+  git commit -m "¸üĞÂÍ¼²á %date% %time%"
 ) else (
-  echo æ²¡æœ‰å˜åŒ–ï¼Œè·³è¿‡æäº¤
+  echo Ã»ÓĞ±ä»¯£¬Ìø¹ıÌá½»
 )
 echo.
 
-echo === ç¬¬ 3 æ­¥ï¼šæ¨é€åˆ° GitHub ===
+echo === µÚ 3 ²½£ºÍÆËÍµ½ GitHub ===
 git push origin main
 if errorlevel 1 (
   echo.
-  echo [é”™è¯¯] æ¨é€å¤±è´¥ï¼šè¯·æ£€æŸ¥ç½‘ç»œï¼Œæˆ–ç¡®è®¤ç”µè„‘ä¸Šå·²ç™»å½• GitHub è´¦å·
+  echo [´íÎó] ÍÆËÍÊ§°Ü£ºÇë¼ì²éÍøÂç£¬»òÈ·ÈÏµçÄÔÉÏÒÑµÇÂ¼ GitHub ÕËºÅ
   pause
   exit /b 1
 )
 
 echo.
 echo ============================================
-echo   å®Œæˆï¼çº¦ 1-2 åˆ†é’Ÿåç½‘ç«™è‡ªåŠ¨æ›´æ–°ï¼š
+echo   Íê³É£¡Ô¼ 1-2 ·ÖÖÓºóÍøÕ¾×Ô¶¯¸üĞÂ£º
 echo   https://luotuo5211.github.io/yanwei_photo/
 echo ============================================
 pause
